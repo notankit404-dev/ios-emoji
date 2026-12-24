@@ -1,0 +1,8 @@
+id=ios_emoji
+name=iOS Emoji 26.4.2
+version=v26.4.2
+versionCode=26402
+author=not_ankit
+description=Systemless iOS 26.4 emoji font for Android 10+, with Android 17 / Noto 3D downloadable-font handling. Safe non-destructive build for Magisk, KernelSU, KernelSU Next, APatch and FolkPatch.
+updateJson=https://raw.githubusercontent.com/notankit404-dev/ios-emoji/main/updater.json
+minMagisk=20400
