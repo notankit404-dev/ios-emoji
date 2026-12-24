@@ -97,6 +97,11 @@ Download **[iOS-Emoji-v26.4.2.zip](https://github.com/notankit404-dev/ios-emoji/
 - Some apps use their own emoji set regardless of the system font (WhatsApp's emoji style setting, Telegram's built-in emojis, X/Twitter, Snapchat, etc.).
 - Do not flash two emoji/font replacement modules at the same time.
 
+## Tested On
+
+- **Motorola Moto G54 5G** — Android 17 *(emoji font changes; see the Android 17 warning above and test at your own risk)*
+- **Poco F1**
+
 ## Troubleshooting
 
 | Problem | What to do |
