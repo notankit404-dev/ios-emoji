@@ -14,7 +14,7 @@
 - **Action button:** re-applies bindings and restarts keyboard, browsers and messaging apps.
 - **Release ZIP:** `iOS-Emoji-v26.4.2.zip`, 34,469,232 bytes, SHA-256 `38835e65aeaf34baf5dc984a4e8e631c4b15f2ea72cf75cd5f106996ca3bb974`.
 
-> ⚠️ **Android 17 warning:** test at your own risk. On at least one Moto G54 5G (Android 17 / FolkPatch), the emoji font changed but the keyboard disappeared after installing this version. If that happens, remove the iOS Emoji module in your root manager and reboot; details are in the README.
+> ⚠️ **Android 17 warning:** test at your own risk. On at least one Moto G54 5G (Android 17), the emoji font changed but the keyboard disappeared after installing this version. If that happens, remove the iOS Emoji module in your root manager and reboot; details are in the README.
 
 ## v26.4.1 — 2026-12-24
 

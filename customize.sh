@@ -1,7 +1,7 @@
 #!/system/bin/sh
 ##########################################################################################
 # iOS Emoji — installation script
-# Works with Magisk, KernelSU, KernelSU Next, APatch and FolkPatch
+# Works with Magisk and KernelSU
 ##########################################################################################
 
 SKIPMOUNT=false
@@ -47,8 +47,8 @@ fi
 
 # ---------------------------------------------------------------------------
 # Mount backend check
-# KernelSU / APatch need a meta module to mount module files. FolkPatch can
-# either use a meta module or its built-in Magic Mount.
+# KernelSU needs a meta module to mount module files. Magisk mounts modules
+# itself and needs no extra backend.
 # ---------------------------------------------------------------------------
 has_mount_backend() {
     [ -d /data/adb/metamodule ] && return 0
@@ -58,17 +58,15 @@ has_mount_backend() {
     return 1
 }
 
-if [ "$KSU" = "true" ] || [ "$APATCH" = "true" ]; then
+if [ "$KSU" = "true" ]; then
     if ! has_mount_backend; then
         if [ -e /data/adb/ios_emoji_no_metamodule_ok ]; then
             ui_print "- No mount backend found; continuing because the opt-out file exists."
         else
             ui_print "! No meta module / mount backend detected."
-            ui_print "! KernelSU, KernelSU Next and APatch need a meta module to"
+            ui_print "! KernelSU needs a meta module to"
             ui_print "  mount module files (for example Meta OverlayFS, Magic Mount"
             ui_print "  or meta-hybrid-mount)."
-            ui_print "! FolkPatch users can enable 'Settings > General > Enable"
-            ui_print "  Mount System' instead."
             ui_print "! Install / enable one, reboot, then flash this module again."
             ui_print "! If your setup already mounts modules, create the file"
             ui_print "  /data/adb/ios_emoji_no_metamodule_ok and flash again."
