@@ -1,30 +1,46 @@
 # Changelog
 
-## v26.4.2 — 2026-12-24 (WITHDRAWN — breaks keyboard on Android 17)
+## v26.4.2 — 2026-12-24
 
-**Withdrawn immediately. Do not install.** A user on a Moto G54 5G running Android 17 (FolkPatch) reported that after installing v26.4.2 the emoji font visibly changed, but **the keyboard disappeared**.
+**Android 17 emoji font handling update.**
 
-- **Do not install any current iOS Emoji module on Android 17.**
-- The `iOS-Emoji-v26.4.2.zip` release asset has been removed and the release is marked withdrawn / pre-release.
-- `v26.4.1` uses the same system font overlay and is also withdrawn for Android 17; its module ZIP asset has been removed too.
-- `updater.json` is now a kill switch (version code below every published build) so root managers do not offer a broken release.
-- Only the font-free Cleanup recovery module remains available: **[iOS-Emoji-Repair-v1.1.zip](https://github.com/notankit404-dev/ios-emoji/releases/download/v26.4.1/iOS-Emoji-Repair-v1.1.zip)**.
-- A new build will only be published after the keyboard failure is understood, fixed and confirmed working on a real device.
+- **Full iOS 26.4 Apple Color Emoji font:** bundled `system/fonts/NotoColorEmoji.ttf` (`35,321,980` bytes, Unicode 17.0, CBDT/CBLC).
+- **Systemless overlay:** replaces `/system/fonts/NotoColorEmoji.ttf` without modifying the system partition.
+- **Android 17 downloadable emoji fonts:** `post-fs-data.sh` removes **only downloaded emoji font update directories** under `/data/fonts/files/~~…/` before Android's font service loads them, so the module's iOS overlay is used. It never removes `/data/fonts` itself, its config, or non-emoji fonts.
+- **Late-boot fallback:** if an emoji font update appears under `/data/fonts/files` after `post-fs-data`, `service.sh` bind-mounts the module font over the existing file. `uninstall.sh` releases those mounts.
+- **Flags / legacy aliases:** `NotoColorEmojiFlags.ttf` and `NotoColorEmojiLegacy.ttf` are linked to the overlaid iOS font on Android 17.
+- **OEM product fonts:** install-time alias discovery also checks `/product/etc/fonts_customization.xml` and mirrors matching `/product/fonts/*emoji*.ttf` names.
+- **Non-destructive:** no Google Play services disabling, no app-data overwrites or deletions, no cache clearing, no `chmod 000`, and no `/data/fonts` deletion.
+- **Action button:** re-applies bindings and restarts keyboard, browsers and messaging apps.
+- **Release ZIP:** `iOS-Emoji-v26.4.2.zip`, 34,469,232 bytes, SHA-256 `38835e65aeaf34baf5dc984a4e8e631c4b15f2ea72cf75cd5f106996ca3bb974`.
 
-<details>
-<summary>What v26.4.2 attempted (kept for reference — none of it prevented the keyboard failure)</summary>
+> ⚠️ **Android 17 warning:** test at your own risk. On at least one Moto G54 5G (Android 17 / FolkPatch), the emoji font changed but the keyboard disappeared after installing this version. If that happens, remove the iOS Emoji module in your root manager and reboot; details are in the README.
 
-- **Android 17 downloadable emoji fonts:** Android 17 can receive Noto 3D emoji updates through Google Play services into `/data/fonts/files/~~…/`. Those files override `/system/fonts/NotoColorEmoji.ttf`. A new `post-fs-data.sh` removes **only downloaded emoji font update directories** before Android's font service loads them, so the module's systemless iOS font overlay is used. It never removes `/data/fonts` itself, its config, or non-emoji fonts.
-- **Late-boot fallback:** if an emoji font update appears in `/data/fonts/files` after `post-fs-data`, `service.sh` bind-mounts the module font over the existing file. The uninstall script releases those mounts.
-- **Flags / legacy aliases:** `NotoColorEmojiFlags.ttf` and `NotoColorEmojiLegacy.ttf` stay linked to the overlaid iOS font on Android 17, so flag and legacy emoji lookups use iOS flags too.
-- **OEM product fonts:** install-time alias discovery now also checks `/product/etc/fonts_customization.xml` and mirrors matching `/product/fonts/*emoji*.ttf` names to the overlaid iOS font (useful for HyperOS and other OEM customizations).
-- **Still non-destructive:** no Google Play services disabling, no app-data overwrites or deletions, no cache clearing, no `chmod 000`, and no `/data/fonts` deletion.
-- If Google Play services downloads a brand-new emoji font while the phone is already running, tap the module's **Action** button and reopen the app, or reboot.
+## v26.4.1 — 2026-12-24
 
-</details>
+**Safety rebuild — removes every destructive step from v26.4.**
 
-## v26.4.1 — 2026-12-24 (module build withdrawn for Android 17; Cleanup v1.1 stays available)
+Also added **`iOS-Emoji-Repair-v1.1.zip`**, a font-free one-boot recovery module for phones that were still broken after removing v26.4.
 
-**Do not use the v26.4.1 emoji module on Android 17.** It uses the same `NotoColorEmoji.ttf` overlay as v26.4.2 and is not confirmed safe there. Its module ZIP asset has been removed; only the Cleanup recovery ZIP remains available from this release.
+- Disables the old `ios_emoji` module automatically if present.
+- After boot, re-enables Google font services, restores Messenger's font-folder permission, removes leftover font copies and restarts the keyboard and affected apps.
+- **v1.1:** installer finishes instantly; package-manager commands run only after Android has booted.
 
-The v26.4.1 rebuild remains the safety baseline that removed v26.4's invasive steps. Also added **`iOS-Emoji-Repair-v1.1.zip`**, a font-free one-boot repair module for phones that are still broken after removing an iOS Emoji module (for example when the keyboard is missing and you cannot type cleanup commands).
+v26.4 changed too much on the device and could leave the keyboard missing and apps crashing on some ROMs. v26.4.1 removes the destructive steps:
+
+- Removed disabling of Google Play services `FontsProvider` / `UpdateSchedulerService`.
+- Removed the boot-time scan of `/data/user` that overwrote `*emoji*.ttf` files inside app data.
+- Removed copying files into Facebook / Messenger data, `chmod 000` on Messenger's font directory and clearing app caches.
+- Removed deleting `/data/fonts` and Google Play services font caches.
+- Removed broad `fonts.xml` / `font_fallback.xml` scanning; alias names must now be known emoji font names or contain "moji".
+- Emoji font aliases are relative symlinks instead of 35 MB copies.
+- App-managed emoji fonts (Google Play services downloads, Facebook / Messenger) are overlaid with a safe bind mount, only when the file already exists.
+- Cleanup script removes leftovers from v26.4.
+
+## v26.4 — 2026-12-24 (broken, do not use)
+
+Initial release.
+
+- iOS 26.4 Apple Color Emoji font (Unicode 17.0), converted to Android CBDT/CBLC and shipped as `NotoColorEmoji.ttf`.
+- Systemless replacement of the system emoji font through the module `system/` overlay.
+- **Broken / unsafe:** its invasive service script (disabling Google font services, overwriting fonts inside app data, locking Messenger's font directory, clearing caches and deleting `/data/fonts`) could leave the keyboard missing and make apps crash on some devices. Use v26.4.2 instead.

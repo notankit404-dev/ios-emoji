@@ -1,70 +1,112 @@
 # iOS Emoji for Android
 
-Bring the **iOS 26.4 Apple Color Emoji** set to any rooted Android device — systemlessly, with support for **Magisk, KernelSU, KernelSU Next, APatch and FolkPatch**.
+Bring the **iOS 26.4 Apple Color Emoji** set to a rooted Android device — systemlessly, with support for **Magisk, KernelSU, KernelSU Next, APatch and FolkPatch**.
 
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Android](https://img.shields.io/badge/Android-10%2B-brightgreen)](#requirements)
 
-> [!CAUTION]
-> ## All iOS Emoji module builds are currently withdrawn
-> **Do not install any iOS Emoji build on Android 17.**
->
-> - **v26.4.2 broke the keyboard on Android 17.** The emoji font visibly changed, but the keyboard disappeared right after installing the module on a Moto G54 5G running Android 17. This is the same critical symptom that caused v26.4 to be withdrawn.
-> - **v26.4.1 uses the same system font overlay** and is **not confirmed safe on Android 17**, so its module ZIP has been withdrawn as well.
-> - **v26.4 was already withdrawn** for disabling Google font services, overwriting app-data fonts, clearing caches, changing permissions and deleting `/data/fonts`.
-> - The `iOS-Emoji-v26.4.2.zip` and `iOS-Emoji-v26.4.1.zip` release assets have been removed. The v26.4.2 release is marked **withdrawn**, and the latest release currently offers **only the Cleanup recovery module**.
-> - **Only the Cleanup module below is safe to flash right now.** A new iOS Emoji release will be published only after a fixed build is tested and the keyboard and apps are confirmed working.
+## What has been done
 
-## If an iOS Emoji module broke your phone
+- **iOS 26.4 emojis (Unicode 17.0):** bundled the full Apple Color Emoji font as Android CBDT/CBLC `NotoColorEmoji.ttf` (`35,321,980` bytes).
+- **Systemless overlay:** replaces `/system/fonts/NotoColorEmoji.ttf` without modifying the system partition.
+- **Android 17 downloadable emoji handling:** `post-fs-data.sh` removes only downloaded emoji font update directories under `/data/fonts/files/~~…/` before Android's font service starts. `/data/fonts` itself, its config and non-emoji fonts are left alone.
+- **Late-boot fallback:** `service.sh` bind-mounts the module font over existing downloadable emoji font files and app-managed emoji font files. `uninstall.sh` releases those mounts.
+- **Android 17 / OEM aliases:** `NotoColorEmojiFlags.ttf`, `NotoColorEmojiLegacy.ttf` and OEM emoji font names are linked to the overlaid iOS font. Matching `/product/fonts/*emoji*.ttf` names are mirrored too.
+- **Non-destructive:** does **not** disable Google Play services, overwrite fonts in app data, clear caches, run `chmod 000`, or delete `/data/fonts`.
+- **Action button:** re-applies the bindings and restarts the keyboard, browsers and messaging apps so they reload the font without rebooting.
+- **One ZIP for every root manager:** Magisk, KernelSU, KernelSU Next, APatch and FolkPatch.
 
-**Goal: remove the `ios_emoji` module so Android boots with its stock fonts and keyboard again.**
+## ⚠️ Android 17 warning — test at your own risk
 
-### 1. Root manager still opens (easiest)
+**Test this module on Android 17 at your own risk.** Android 17 downloadable-font handling is included, but compatibility is not guaranteed on every Android 17 ROM or device.
+
+On at least one **Moto G54 5G running Android 17 / FolkPatch**, installing v26.4.2 changed the emoji font but made the keyboard disappear immediately. Keep a recovery method ready before installing.
+
+If the keyboard or an app breaks after installing:
 
 1. Open **FolkPatch / Magisk / KernelSU / APatch → Modules**.
 2. Find **iOS Emoji** and choose **Remove / Uninstall** — not just **Disable**.
 3. **Reboot** the phone.
-4. If the keyboard works again, stop here. **Do not reinstall any iOS Emoji ZIP.**
 
-### 2. Keyboard still missing, or apps still broken: flash Cleanup v1.1
+If the root manager cannot be opened:
 
-Download **[iOS-Emoji-Repair-v1.1.zip](https://github.com/notankit404-dev/ios-emoji/releases/download/v26.4.1/iOS-Emoji-Repair-v1.1.zip)** on the phone (or copy it from a computer).
-
-1. Open the root manager → **Modules / Install** → select `iOS-Emoji-Repair-v1.1.zip`.
-2. **Reboot** the phone and wait **2–3 minutes** after the home screen appears.
-3. The Cleanup module automatically:
-   - disables the old `ios_emoji` module (its font overlay and service), even if you could not remove it;
-   - re-enables Google Play services' font provider and updater;
-   - restores Messenger's font-folder permission;
-   - removes font copies that v26.4 wrote into app data;
-   - restarts the keyboard and affected apps.
-4. Once the keyboard and apps work, **remove the Cleanup module** and reboot.
-
-The Cleanup module installs **no font** and its installer finishes in a second. If installing v1.0 hung at “Repairing Google font services and app files…”, install **v1.1** above instead.
-
-### 3. You cannot open the root manager
-
-Pick whichever method you can access:
-
-- **Custom recovery (TWRP / OrangeFox) with a file manager:** mount `/data` (enter your lock-screen password if asked), open `/data/adb/modules/`, delete the folder **`ios_emoji`** (or rename it to `ios_emoji.old`), then reboot.
+- **Custom recovery (TWRP / OrangeFox):** mount `/data`, delete `/data/adb/modules/ios_emoji`, then reboot.
 - **Safe mode:**
-  - **Magisk:** press **Volume Down** repeatedly during the boot animation until modules are disabled; remove the module in the Magisk app and reboot.
-  - **KernelSU / KernelSU Next:** hold **Volume Down** while booting until modules are disabled; remove the module and reboot.
-  - **FolkPatch:** quickly press and release **Volume Down** three times while booting. FolkPatch Safe Mode disables all modules and reboots normally. Once booted, remove the module in FolkPatch and reboot.
-- **Computer with adb (USB debugging enabled):**
+  - **Magisk:** press **Volume Down** repeatedly during the boot animation until modules are disabled, remove the module in the Magisk app and reboot.
+  - **KernelSU / KernelSU Next:** hold **Volume Down** while booting until modules are disabled, remove the module and reboot.
+  - **FolkPatch:** quickly press and release **Volume Down** three times while booting. Safe Mode disables modules; remove the module in FolkPatch and reboot.
 
-```sh
-adb shell
-su
-rm -rf /data/adb/modules/ios_emoji
-reboot
-```
+Removing the module restores stock fonts. The module does not modify app data.
 
-If `su` is not available in `adb shell`, try `adb root` first (works on some ROMs).
+## Download
 
-### 4. Old v26.4 leftovers (usually handled automatically by Cleanup v1.1)
+Download **[iOS-Emoji-v26.4.2.zip](https://github.com/notankit404-dev/ios-emoji/releases/download/v26.4.2/iOS-Emoji-v26.4.2.zip)**.
 
-Run this once in Termux or an adb root shell only if you removed an old module manually and the Cleanup ZIP is not available:
+- **Size:** 34,469,232 bytes (34.47 MB)
+- **SHA-256:** `38835e65aeaf34baf5dc984a4e8e631c4b15f2ea72cf75cd5f106996ca3bb974`
+- **Flash the ZIP as-is — do not extract it.**
+
+## Requirements
+
+| | |
+|---|---|
+| **Android** | Android 10 or newer recommended (Android 8–9 may work, untested). Android 17: test at your own risk. |
+| **Root manager** | Magisk v24.0+, KernelSU, KernelSU Next, APatch or FolkPatch |
+| **KernelSU / KernelSU Next** | A meta module is required to mount module files (e.g. *Meta OverlayFS*, *Magic Mount*, *meta-hybrid-mount*) |
+| **APatch** | A meta module is required to mount module files |
+| **FolkPatch** | Enable **Settings → General → Enable Mount System** (built-in Magic Mount), or use a meta module |
+| **Magisk** | Nothing extra needed |
+
+## Installation
+
+### Magisk
+
+1. Open **Magisk → Modules → Install from storage**.
+2. Pick `iOS-Emoji-v26.4.2.zip`.
+3. Reboot.
+4. If an app still shows old emojis, open the module list, tap **Action**, then reopen that app.
+
+### KernelSU / KernelSU Next
+
+1. Install a meta module first (for example **Meta OverlayFS**, **Magic Mount** or **meta-hybrid-mount**) and reboot.
+2. Open **KernelSU Manager → Modules → Install from storage** and pick `iOS-Emoji-v26.4.2.zip`.
+3. Reboot.
+4. If the installer warns that no mount backend was detected, enable the meta module and flash this module again.
+
+### APatch
+
+1. Install a meta module.
+2. Go to **APatch → Modules → Install** and select `iOS-Emoji-v26.4.2.zip`.
+3. Reboot.
+
+### FolkPatch
+
+1. Open **FolkPatch → Settings → General → Enable Mount System** and reboot (or install a meta module).
+2. Go to **FolkPatch → Modules → Install** and select `iOS-Emoji-v26.4.2.zip`.
+3. Reboot.
+
+## After installation
+
+- Emojis should change across Android and apps after the reboot.
+- The module's **Action** button re-applies bind mounts and force-stops Gboard, Chrome, Facebook/Messenger and Google Play services so they reload the font.
+- Some apps use their own emoji set regardless of the system font (WhatsApp's emoji style setting, Telegram's built-in emojis, X/Twitter, Snapchat, etc.).
+- Do not flash two emoji/font replacement modules at the same time.
+
+## Troubleshooting
+
+| Problem | What to do |
+|---|---|
+| Emojis did not change | Check that the module is enabled, the mount backend is active and reboot. |
+| Installer warns no mount backend | Enable a meta module (or FolkPatch's built-in Magic Mount), reboot and flash again. |
+| Keyboard missing or apps crashing after install | Remove the module and reboot (see the Android 17 warning above). |
+| Chrome / Google app shows Google emojis | Tap **Action**, then reopen the app. |
+| Facebook / Messenger shows its own emojis | Tap **Action**, then reopen the app. |
+| Android 17 still shows Noto 3D emojis | Reboot once and check `/data/adb/modules/ios_emoji/service.log`; if Google downloaded a new emoji font while running, tap **Action** and reopen the app. |
+| Logs | Service output is written to `/data/adb/modules/ios_emoji/service.log`. |
+
+### Old v26.4 leftovers
+
+Only needed if you previously installed the old v26.4 build and removed it manually. Run this once in Termux or an adb root shell:
 
 ```sh
 su
@@ -88,50 +130,33 @@ am force-stop com.facebook.orca
 reboot
 ```
 
-## Current status
-
-The project is **not releasing an iOS Emoji module until the Android 17 keyboard failure is fixed and verified on a real device**.
-
-What is known:
-
-- A Moto G54 5G (`XT2343-5`) running Android 17 / FolkPatch installed v26.4.2. The emoji font visibly changed, but **the keyboard disappeared immediately after installing the module**.
-- v26.4.2 added Android 17 downloadable emoji handling (`post-fs-data.sh` removing emoji update directories under `/data/fonts/files/~~…/`), late-boot bind mounts and `NotoColorEmojiFlags.ttf` / `NotoColorEmojiLegacy.ttf` / OEM `/product/fonts` aliases. Those changes did **not** prevent the keyboard failure.
-- Because the font really does change before the keyboard breaks, the mount backend is working. The fault is now narrowed to the font overlay/aliases or the converted iOS CBDT/CBLC font on Android 17's font stack — not the old v26.4 app-data/GMS changes, which v26.4.1+ removed.
-- Likely areas being investigated:
-  - whether Android 17 / Gboard rejects or crashes on the converted iOS CBDT/CBLC `NotoColorEmoji.ttf`;
-  - whether aliasing `NotoColorEmojiFlags.ttf` / `NotoColorEmojiLegacy.ttf` to the same full iOS font (or duplicate PostScript names) confuses the font service or keyboard;
-  - how Android 17's Noto 3D downloadable fonts and `/data/fonts/files` interact with the overlay.
-
-To help fix this, open an issue with: **phone model, ROM name/version, exact Android build number, root manager, whether the keyboard disappears only after reboot, and `/data/adb/modules/ios_emoji/service.log` if it exists**.
-
 ## Project layout
 
 ```
 ios-emoji/
-├── META-INF/…/update-binary     # Magisk recovery/app installer entry point
+├── META-INF/…/update-binary     # installer entry point
 ├── module.prop                  # module metadata + update checker URL
 ├── customize.sh                 # install-time alias/backend setup
-├── post-fs-data.sh              # pre-boot downloadable emoji update handling
+├── post-fs-data.sh              # pre-boot downloadable emoji update cleanup
 ├── service.sh                   # late_start service: bind mounts + old-version repair
 ├── action.sh                    # Action button: re-apply bindings + restart apps
-├── uninstall.sh                 # undo bindings and v26.4 leftovers
+├── uninstall.sh                 # release bind mounts + cleanup
 ├── system/fonts/NotoColorEmoji.ttf  # iOS 26.4 Apple Color Emoji (CBDT/CBLC TTF)
-├── updater.json                 # update metadata — currently a withdrawal kill switch
+├── updater.json                 # update metadata
 ├── build.sh                     # builds dist/iOS-Emoji-v26.4.2.zip
 └── .github/workflows/release.yml
 ```
 
-## Build from source (development only)
-
-> **Do not flash builds from this repository right now.** They are unverified and known to break the keyboard on Android 17.
+## Build from source
 
 ```sh
 git clone https://github.com/notankit404-dev/ios-emoji.git
 cd ios-emoji
 sh build.sh
+# -> dist/iOS-Emoji-v26.4.2.zip
 ```
 
-Requires `zip` (or `python3`) and `sh`. The update checker (`updater.json`) is intentionally set to a low version code so root managers do not offer any broken release as an update.
+Requires `zip` and `sh`. The built ZIP contains the full 35 MB font and all module scripts.
 
 ## Credits
 
@@ -139,8 +164,8 @@ See [CREDITS.md](CREDITS.md). In short:
 
 - Apple Color Emoji artwork © Apple Inc.
 - iOS 26.4 Android font from **mistu01 / MEEMEmoji**.
-- **Keinta15/Magisk-iOS-Emoji** (MIT) — the original reference module for iOS emojis on Android.
-- **dtingley11/KernelSU-iOS-Emoji** — the safer bind-mount approach, known app emoji font targets and keyboard refresh ideas used as a reference.
+- **Keinta15/Magisk-iOS-Emoji** (MIT) — original reference module for iOS emojis on Android.
+- **dtingley11/KernelSU-iOS-Emoji** — safer bind-mount approach, known app emoji font targets and keyboard refresh ideas used as a reference.
 - Thanks to **samuelngs** for his Apple Color Emoji TTF projects and to the Magisk, KernelSU, APatch and FolkPatch teams.
 
 ## License

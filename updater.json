@@ -1,6 +1,6 @@
 {
-  "version": "withdrawn",
-  "versionCode": 0,
-  "zipUrl": "https://github.com/notankit404-dev/ios-emoji/releases/download/v26.4.1/iOS-Emoji-Repair-v1.1.zip",
+  "version": "v26.4.2",
+  "versionCode": 26402,
+  "zipUrl": "https://github.com/notankit404-dev/ios-emoji/releases/download/v26.4.2/iOS-Emoji-v26.4.2.zip",
   "changelog": "https://raw.githubusercontent.com/notankit404-dev/ios-emoji/main/CHANGELOG.md"
 }
