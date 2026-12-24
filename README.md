@@ -79,9 +79,9 @@ Download the latest release from the [Releases page](https://github.com/notankit
 
 ## Screenshot
 
-<a href="iOS_Emoji_Screenshot.jpg"><img src="https://github.com/notankit404-dev/ios-emoji/raw/main/iOS_Emoji_Screenshot.jpg" alt="iOS Emojis on Android" width="400" /></a>
+<a href="iOS_Emoji_Screenshot.jpg"><img src="https://github.com/notankit404-dev/ios-emoji/raw/main/iOS_Emoji_Screenshot.jpg?v=2" alt="Gboard emoji panel showing iOS 26.4 emojis on Android" width="400" /></a>
 
-*Example of iOS 26.4 emojis displayed on Android, rendered with the bundled Apple Color Emoji font.*
+*Gboard emoji panel showing iOS 26.4 emojis on Android.*
 
 ## Changelog
 
