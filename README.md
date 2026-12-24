@@ -1,9 +1,14 @@
 # iOS Emoji for Android
 
-Bring the **iOS 26.4 Apple Color Emoji** set to a rooted Android device — systemlessly, with support for **Magisk, KernelSU, KernelSU Next, APatch and FolkPatch**.
+**Systemlessly replaces the emoji font with iOS Emoji.**
 
-[![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![Stars](https://img.shields.io/github/stars/notankit404-dev/ios-emoji?style=flat&logo=github&label=Stars&color=333)](https://github.com/notankit404-dev/ios-emoji/stargazers)
+[![Release](https://img.shields.io/github/v/release/notankit404-dev/ios-emoji?style=flat&logo=github&label=Release&color=blue)](https://github.com/notankit404-dev/ios-emoji/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/notankit404-dev/ios-emoji/total?style=flat&logo=github&label=Downloads&color=brightgreen)](https://github.com/notankit404-dev/ios-emoji/releases)
+[![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 [![Android](https://img.shields.io/badge/Android-10%2B-brightgreen)](#requirements)
+
+Bring the **iOS 26.4 Apple Color Emoji** set to any rooted Android device — with support for **Magisk, KernelSU, KernelSU Next, APatch and FolkPatch**.
 
 ## What has been done
 
